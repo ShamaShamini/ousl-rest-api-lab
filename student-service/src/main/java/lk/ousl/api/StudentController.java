@@ -21,8 +21,6 @@ public class StudentController {
     public ResponseEntity<Student> createStudent(
             @RequestBody Student student) {
 
-        student.setId(null);
-
         Student savedStudent = repository.save(student);
 
         return ResponseEntity
