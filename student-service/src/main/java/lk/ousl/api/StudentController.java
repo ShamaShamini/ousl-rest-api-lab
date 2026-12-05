@@ -1,13 +1,10 @@
-
 package lk.ousl.api;
 
-import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/students")
@@ -19,30 +16,73 @@ public class StudentController {
         this.repository = repository;
     }
 
-    @GetMapping
-    public List<StudentDTO> getStudents() {
-        return repository.findAll()
-                .stream()
-                .map(student -> new StudentDTO(
-                        student.getId(),
-                        student.getName(),
-                        student.getCourse()))
-                .toList();
-    }
-
+    // CREATE - Add a new student
     @PostMapping
-    public StudentDTO addStudent(@RequestBody StudentDTO dto) {
+    public ResponseEntity<Student> createStudent(
+            @RequestBody Student student) {
 
-        Student student = new Student();
-
-        student.setName(dto.getName());
-        student.setCourse(dto.getCourse());
+        student.setId(null);
 
         Student savedStudent = repository.save(student);
 
-        return new StudentDTO(
-                savedStudent.getId(),
-                savedStudent.getName(),
-                savedStudent.getCourse());
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(savedStudent);
+    }
+
+    // READ - Get all students
+    @GetMapping
+    public ResponseEntity<List<Student>> getAllStudents() {
+
+        List<Student> students = repository.findAll();
+
+        return ResponseEntity.ok(students);
+    }
+
+    // READ - Get student by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> getStudentById(
+            @PathVariable Long id) {
+
+        return repository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // UPDATE - Update student by ID
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> updateStudent(
+            @PathVariable Long id,
+            @RequestBody Student studentDetails) {
+
+        return repository.findById(id)
+                .map(existingStudent -> {
+
+                    existingStudent.setName(
+                            studentDetails.getName());
+
+                    existingStudent.setCourse(
+                            studentDetails.getCourse());
+
+                    Student updatedStudent =
+                            repository.save(existingStudent);
+
+                    return ResponseEntity.ok(updatedStudent);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // DELETE - Delete student by ID
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(
+            @PathVariable Long id) {
+
+        if (!repository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        repository.deleteById(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
