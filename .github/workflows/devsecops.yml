@@ -90,6 +90,6 @@ jobs:
         run: |
           aws ecr describe-images \
             --repository-name ousl-student-api \
-            --region ap-south-2
+            --region ap-southeast-2
 
        
